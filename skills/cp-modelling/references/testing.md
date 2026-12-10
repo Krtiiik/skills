@@ -6,7 +6,7 @@ A fast wrong model has no value. Make the model correct on tiny instances, then 
 
 ## Correctness checks
 
-- **Tiny instances with known answers.** Use instances you can solve by hand, or published counts. Enumerate all solutions (`minizinc -a`, CP-SAT `enumerate_all_solutions`) and compare the count:
+- **Tiny instances with known answers.** Get the answers from published counts, from a hand solution, or from a brute-force enumerator: plain code that tries every assignment of an instance small enough to enumerate (up to about 10^6 assignments). Enumerate all solutions (`minizinc -a`, CP-SAT `enumerate_all_solutions`) and compare the count:
   - count too high → a free auxiliary variable, a missing constraint, or symmetry you did not intend;
   - count too low → an over-constraint, a wrong domain, a partiality error, or a symmetry breaker that removes too much.
   [MZN-eff][MZN-basic]

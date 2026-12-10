@@ -18,13 +18,19 @@ Detail lives in reference files. Read a file when its step comes up:
 
 ## Workflow
 
-For a new model, run every step. For an existing model, start at step 2. Then, to review it, check it against steps 3 and 4 and the core rules. To debug it, go to step 5. To speed it up, run step 5 first, then steps 6 and 7.
+For a new model, run every step. For an existing model, run step 1 in its rebuild form, then step 2, then one branch:
+
+- **Review**: check the model against the core rules and the `## Mistakes` list of every reference file. If a solver is available, also run the tiny-instance checks of step 5. Done when every item is marked as holds, violated (with its location) or not applicable. Report with the review form of step 8.
+- **Debug**: go to step 5.
+- **Speed up**: run step 5, then steps 6 and 7.
 
 ### 1. Specify the problem
 
 Write the problem in five parts: **parameters** (data), **decisions**, **hard constraints**, **soft constraints** (preferences with weights or priorities), **objective**. Ask the user with AskUserQuestion about every gap: hard or soft, priority of objectives, instance sizes, whether optimal or good-enough is needed, time limit.
 
 Check the paradigm fit with the "Paradigm choice" table in solvers.md. When the problem is mostly linear, continuous, huge, or pure routing, tell the user which paradigm fits better and let them decide.
+
+For an existing model, rebuild the five parts from the model, its data and the user's description. A constraint in the model can be a bug, not a rule: mark each rule that you found only in the model, and confirm those rules with the user before you use them.
 
 Done when every rule of the problem statement sits in exactly one part and the instance sizes are known.
 
@@ -45,7 +51,7 @@ Use constraints.md. Prefer one global over many small constraints, keep globals 
 
 ### 5. Make it correct
 
-Use testing.md. Run tiny instances with known answers, enumerate all solutions and compare the counts, and check every solution with an independent checker that reads the problem statement, not the model.
+Use testing.md. Write a brute-force enumerator in plain code that reads the problem statement, not the model: it gives the expected solution count or optimum of each tiny instance, and it is also the independent checker for every solution. Use published counts where they exist. Confirm at least one expected answer by hand or with the user, because the enumerator and the model can share a misreading of the problem. Then enumerate all solutions of the model and compare.
 
 Done when every tiny instance gives the expected solution count or optimum and the checker accepts every solution.
 
@@ -66,6 +72,8 @@ Use search.md. Bound the objective tightly, add known lower bounds, and branch o
 ### 8. Report
 
 Tell the user: the viewpoint and the main modelling choices with their reasons, which breakers and implied constraints were kept and what they gained, test results, the solver status (OPTIMAL, FEASIBLE with gap, UNKNOWN), and everything left untested.
+
+For a review, report the findings, most severe first. For each finding, give the rule or Mistakes item, the location in the model, the effect (wrong solutions, lost solutions, slow solving) and the fix. Then list what you could not check and why.
 
 ## Core rules
 

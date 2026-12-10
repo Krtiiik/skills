@@ -67,7 +67,7 @@ solve :: int_search(q, dom_w_deg, indomain_random) :: restart_luby(100) satisfy;
 - Bound the objective tightly, from a quick heuristic solution or a relaxation. Huge objective domains slow bound propagation and can overflow. [MZN-eff]
 - Min-max: `obj >= x[i]` for all i, then minimise obj; better than `obj = max(x)`. Cost functions: `y >= f(x)` when minimising, `y <= f(x)` when maximising. [CPSAT-Primer]
 - Keep coefficients small integers; scale decimals only as far as needed.
-- Lexicographic objectives: solve in stages. Optimise the first, fix it (or bound it within a tolerance), then optimise the next, using the previous solution as a hint. Weighted sums for lex order need large weights, which weaken propagation and risk overflow. [CPSAT-Primer]
+- Lexicographic objectives: solve in stages. Optimise the first objective, then add `obj1 <= best1` (or `<= best1 + tolerance`) as a constraint, pass the previous solution as a hint, and optimise the next. Weighted sums for lex order need large weights, which weaken propagation and risk overflow. [CPSAT-Primer]
 
 ## Branch and bound
 
@@ -90,6 +90,5 @@ solve :: int_search(q, dom_w_deg, indomain_random) :: restart_luby(100) satisfy;
 - Restarts with a deterministic static search; two restart annotations.
 - A rigid custom search on a learning solver without free search.
 - Incomplete or infeasible hints.
-- Re-solving with the previous objective bound as a hard constraint in CP-SAT; use a hint instead.
 - Tuning solver parameters before improving the model.
 - Treating FEASIBLE as OPTIMAL.
