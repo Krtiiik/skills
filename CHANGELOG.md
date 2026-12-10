@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `cp-modelling` skill: a workflow for building, reviewing, debugging and speeding up constraint programming models. It settles the user's modelling language first, then looks up that language's docs to translate the solver-agnostic patterns. References cover viewpoints, global constraints, symmetry and dominance breaking, implied constraints, search, solver choice, testing, and models for scheduling, rostering, packing, routing and puzzle problems, with literature sources. Examples are in MiniZinc and were compiled with MiniZinc 2.11.
+
 ## [0.8.1] - 2026-11-20
 
 ### Removed

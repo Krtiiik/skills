@@ -9,7 +9,7 @@ Glossary for Claude: the terms and top-level concepts this project uses with a s
 
 ## Language
 
-**Skill**: A Claude Code skill shipped by this plugin (`grilling`, `setup-project`, `bump-version`), defined by a `SKILL.md` with a name and trigger description.
+**Skill**: A Claude Code skill shipped by this plugin (`grilling`, `setup-project`, `bump-version`, `cp-modelling`, ...), defined by a `SKILL.md` with a name and trigger description.
 
 **Topic**: A single Markdown file in one of `setup-project`'s category folders that contributes one section, and optionally decisions, settings and files, to a generated project instruction file. Either a Guideline or a Technicality; it replaces the old term "module".
 _Avoid_: module, plugin, template, snippet
@@ -61,6 +61,10 @@ _Avoid_: template (that is the empty file the seed fills)
 
 **Round**: One pass of grilling: compute the frontier, ask it all (possibly across several AskUserQuestion calls), then update the tree.
 
+**Viewpoint**: In `cp-modelling`, the choice of decision variables and domains that a constraint model is built on; picking it is the central modelling decision.
+
+**Implied constraint / Breaker**: In `cp-modelling`, an implied (redundant) constraint follows from the model and removes no solution; a breaker (symmetry or dominance) removes solutions. The skill keeps the two kinds separate and switchable.
+
 ## Relationships
 
 - A **Skill** (`setup-project`) loads many **Topics**, each a **Guideline** or a **Technicality**; each Topic declares **Decisions**, each Decision offers **Options**.
@@ -72,5 +76,5 @@ _Avoid_: template (that is the empty file the seed fills)
 ## Ambiguities
 
 - "Seed" names both the prompt file (`seed/context.md`) and the act of drafting; the file is the Seed, the drafting is "running seeds". The `seed` Decision in Project Documentation only chooses whether seeds run.
-- "Decision" in `setup-project` is a topic question; in **Grilling** it is a node of the design tree. Context tells which.
+- "Decision" in `setup-project` is a topic question; in **Grilling** it is a node of the design tree; in `cp-modelling` it is a decision variable of a constraint model. Context tells which.
 - "Skill" can mean this plugin's skills or the externally installed ones; here it means the ones under `skills/`.
