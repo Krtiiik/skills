@@ -22,7 +22,7 @@ With no signal, recommend MiniZinc for prototyping (solver-independent, try a po
 Look up each construct in the target's docs before you write it; APIs change. Then check these points:
 
 - **Global support**: which globals are native and which you must decompose. MiniZinc maps globals per solver library (`fzn_*` redefinitions), so one model propagates differently per backend. [MZN-fzn]
-- **CP-SAT** has a fixed native set: `bool_or`, `bool_and`, `at_most_one`, `exactly_one`, `bool_xor`, `int_div`, `int_mod`, `int_prod`, `lin_max`, `linear`, `all_diff`, `element`, `circuit`, `routes`, `table`, `automaton` (regular), `inverse`, `reservoir`, `interval`, `no_overlap`, `no_overlap_2d`, `cumulative`. Build everything else (gcc, nvalue, lex, sliding sums, bin packing, set variables) from Booleans and linear constraints. [ORT]
+- **CP-SAT** has a closed native set: `bool_or`, `bool_and`, `at_most_one`, `exactly_one`, `bool_xor`, `int_div`, `int_mod`, `int_prod`, `lin_max`, `linear`, `all_diff`, `element`, `circuit`, `routes`, `table`, `automaton` (regular), `inverse`, `reservoir`, `interval`, `no_overlap`, `no_overlap_2d`, `cumulative`. Build everything else (gcc, nvalue, lex, sliding sums, bin packing, set variables) from Booleans and linear constraints. The set grows between releases; check `cp_model.proto` of the installed version. [ORT]
 - **Integers only** in CP-SAT and most CP solvers: scale decimals to integers, minimally.
 - **Index base**: MiniZinc uses declared index sets (usually 1-based); CP-SAT, Choco, CPMpy arrays are 0-based.
 - **Reification**: MiniZinc `->` / `<->`; CP-SAT enforcement literals (`only_enforce_if`) on half-reified constraints, full reification as two enforced constraints; Choco `reify` / `imply`.
@@ -32,11 +32,10 @@ Look up each construct in the target's docs before you write it; APIs change. Th
 
 ## Solver technologies and what they change
 
-**Classic propagation CP** (Gecode, Choco): performance comes from propagation strength and search. Use globals, small domains, implied constraints and a good search (`dom_w_deg` with restarts as a robust default). There is no learning to recover from a bad search. Often struggles beyond a few thousand variables. [MZN-eff][CPSAT-Primer]
+**Classic solvers** (Gecode, Choco): performance comes from propagation strength and search. Use globals, small domains, implied constraints and a good search (`dom_w_deg` with restarts as a robust default). There is no learning to recover from a bad search. Often struggles beyond a few thousand variables. [MZN-eff][CPSAT-Primer]
 
-**Lazy clause generation and CP-SAT** (Chuffed, OR-Tools CP-SAT): propagators record reasons, conflicts give learned nogoods and backjumping; integers are encoded lazily with bound literals. [OSC09][Stu10]
+**Learning solvers** (Chuffed, OR-Tools CP-SAT): propagators record reasons, conflicts give learned nogoods and backjumping; integers are encoded lazily with bound literals. [OSC09][Stu10]
 - Keep domains small; prefer Booleans and linear constraints ("generally most efficient").
-- Use enforcement literals instead of big-M.
 - Model matchings and assignments with a Boolean matrix and `exactly_one` per row and column rather than `element`/`inverse` on integers.
 - Use interval variables with `no_overlap`/`cumulative`; for discrete slots a Boolean time-indexed model can be faster; if transition times dominate, model as routing with `add_circuit`.
 - Use 8 or more workers; workers share learned clauses and bounds. Leave parameters at defaults and improve the model first; turn on `log_search_progress` during development.
@@ -54,7 +53,7 @@ Look up each construct in the target's docs before you write it; APIs change. Th
 
 | Signals | Recommended |
 |---|---|
-| Many logical, disjunctive or combinatorial constraints; global structure (all-different, cumulative, circuit, regular); feasibility; tight-domain optimization | CP, preferably an LCG / CP-SAT solver [HvH18] |
+| Many logical, disjunctive or combinatorial constraints; global structure (all-different, cumulative, circuit, regular); feasibility; tight-domain optimization | CP, preferably a learning solver [HvH18] |
 | Scheduling with resources, precedences, time windows, optional activities | CP with interval variables and scheduling globals [SFSW11][LRSV18] |
 | Mostly linear constraints, continuous quantities, strong LP relaxation (flows, transport, lot sizing, costed assignment, set covering, knapsack) | MIP [HvH18] |
 | Pure TSP/VRP at scale with light side constraints | dedicated routing heuristics or MIP; CP-SAT `circuit` is easily beaten on large TSPs. Use CP `circuit` when routing is part of a larger model [CPSAT-Primer] |

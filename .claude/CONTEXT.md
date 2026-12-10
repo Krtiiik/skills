@@ -65,6 +65,9 @@ _Avoid_: template (that is the empty file the seed fills)
 
 **Implied constraint / Breaker**: In `cp-modelling`, an implied (redundant) constraint follows from the model and removes no solution; a breaker (symmetry or dominance) removes solutions. The skill keeps the two kinds separate and switchable.
 
+**Learning solver / Classic solver**: In `cp-modelling`, a learning solver (lazy clause generation: Chuffed, OR-Tools CP-SAT) learns nogoods from conflicts; a classic solver (Gecode, Choco) relies on propagation and search only. Much advice (globals versus decompositions, breakers, custom search) differs between the two.
+_Avoid_: LCG solver, classic CP
+
 ## Relationships
 
 - A **Skill** (`setup-project`) loads many **Topics**, each a **Guideline** or a **Technicality**; each Topic declares **Decisions**, each Decision offers **Options**.

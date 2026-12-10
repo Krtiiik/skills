@@ -94,7 +94,7 @@ Templates: knapsack, item i weighs at least as much as j and is worth less → `
 
 ## Learning and LNS solvers
 
-- Nogood learning in LCG solvers already does some dynamic dominance breaking. On RCPSP, static dominance constraints made LCG **slower**. Static breakers can also conflict with activity-based search. [CS12][CBMS14]
+- Nogood learning in a learning solver already does some dynamic dominance breaking. On RCPSP, static dominance constraints made lazy clause generation **slower**. Static breakers can also conflict with activity-based search. [CS12][CBMS14]
 - CP-SAT detects and breaks symmetry itself in presolve and search (`symmetry_level`); that presolve breaking can make your solution hints infeasible. [ORT][CPSAT-Primer]
 - On these solvers, start without breakers and add them only if a measurement shows a gain.
 
@@ -102,7 +102,7 @@ Templates: knapsack, item i weighs at least as much as j and is worth less → `
 
 - Start with cheap partial breaking that agrees with the search order: order identical objects, value precedence on labels, double-lex on matrices. [Wal12]
 - Add stronger breaking only when measurement shows symmetric search remains (long optimality or infeasibility proofs, many equal-cost solutions).
-- Wrap every breaker in `symmetry_breaking_constraint(...)` so it can be switched off with `-D mzn_ignore_symmetry_breaking_constraints=true`, and compare with and without on several instances and each target solver. [MZN-eff]
+- Compare with and without the breakers on several instances and on each target solver (switch them off as in "Breakers on and off" in `testing.md`). [MZN-eff]
 - Test that you did not break too much: enumerate all solutions of tiny instances and compare with known class counts (n-queens, n = 1..10, all symmetries broken: 1, 0, 0, 1, 2, 1, 6, 12, 46, 92). [MZN-eff]
 
 ## Mistakes

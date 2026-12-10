@@ -10,7 +10,7 @@ A fast wrong model has no value. Make the model correct on tiny instances, then 
   - count too high → a free auxiliary variable, a missing constraint, or symmetry you did not intend;
   - count too low → an over-constraint, a wrong domain, a partiality error, or a symmetry breaker that removes too much.
   [MZN-eff][MZN-basic]
-  - When you count, print all decision variables: solutions with identical output can be merged (MiniZinc 2.11 with `output []` printed one of the 92 eight-queens solutions).
+  - When you count, print all decision variables: solutions that differ only in variables the output does not show can be merged into one.
 - **Independent checker.** Verify every solution with plain code that reads the problem statement, not the model. This catches models that are too weak.
 - **Breakers on and off.** Solve with and without symmetry-breaking and implied constraints (`-D mzn_ignore_symmetry_breaking_constraints=true`, `-D mzn_ignore_redundant_constraints=true`). Implied constraints must not change the solution set; symmetry breakers must keep at least one solution per class and the same optimum.
 - **Cross-solver check.** Solve with a second solver. A different optimum or feasibility verdict points to a model bug (partiality, solver-specific decomposition) or a solver bug. [CPMpy]

@@ -11,11 +11,11 @@
 
 | Heuristic | Picks | Use |
 |---|---|---|
-| `first_fail` (dom) | smallest domain | default on classic CP solvers [HE80] |
+| `first_fail` (dom) | smallest domain | default on a classic solver [HE80] |
 | `dom_w_deg` | smallest domain / weighted degree; a constraint's weight grows each time it fails | robust default with restarts; focuses on the hard core [BHLS04] |
 | impact-based | the variable whose assignments shrink the search space most | with restarts [Ref04] |
 | activity-based | the variable whose domain propagation changes most often | robust black-box choice [MvH12] |
-| `smallest` / `largest` | smallest or largest value in the domain | when the value is the objective, e.g. earliest start first in scheduling |
+| `smallest` / `largest` | the variable with the smallest (largest) value in its domain | when the value is the objective, e.g. earliest start first in scheduling |
 | `input_order` | array order | only when the order encodes knowledge (a priority rule) |
 
 ## Value selection
@@ -51,7 +51,7 @@ solve :: int_search(q, dom_w_deg, indomain_random) :: restart_luby(100) satisfy;
 
 ## Learning solvers: default search first
 
-- On LCG and CP-SAT solvers (Chuffed, OR-Tools CP-SAT), start with the default search: activity-based (VSIDS) heuristics, learning, restarts and portfolios usually beat a static user strategy. [CPSAT-Primer][MZN-solvers]
+- On a learning solver, start with the default search: activity-based (VSIDS) heuristics, learning, restarts and portfolios usually beat a static user strategy. [CPSAT-Primer][MZN-solvers]
 - With Chuffed or CP-SAT under MiniZinc, if you give a search annotation, also allow free search (`-f`) so the solver alternates between your strategy and its own. [MZN-solvers]
 - CP-SAT follows `add_decision_strategy` strictly only with `search_branching = FIXED_SEARCH`.
 - Write a custom search for a learning solver only for knowledge the solver cannot discover (a dispatch rule), and measure it against the default.

@@ -8,7 +8,7 @@ A **viewpoint** is a choice of decision variables and their domains; a model is 
 - Make the variables match the **real decisions**. Open stacks: the true decision is which customer's stack opens next, so a customer-based viewpoint beats a product-sequence one. [Smith08]
 - Count the **symmetry** the viewpoint introduces. Interchangeable objects as values add factorial symmetry: in car sequencing assign car *classes* to slots and count them, not individual cars. [Smith08]
 - Prefer fewer variables (especially fewer functionally defined ones), smaller domains, more direct constraints and more globals. Then check how search behaves on it. [MZN-eff]
-- Integer and set viewpoints usually propagate better than a Boolean 0/1 matrix for classic CP. For CP-SAT and MIP backends the Boolean matrix is often the better choice. [Smith08][CPSAT-Primer]
+- Integer and set viewpoints usually propagate better than a Boolean 0/1 matrix on a classic solver. For CP-SAT and MIP backends the Boolean matrix is often the better choice. [Smith08][CPSAT-Primer]
 - One viewpoint can be best for propagation and another best for search. Langford's problem: the positional model propagates best, but a channelled model branching on the direct variables gives the smallest search. [AM18]
 - Write at least one alternative viewpoint before you optimise the first. [Smith08]
 

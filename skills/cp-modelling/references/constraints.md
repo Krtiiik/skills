@@ -7,7 +7,7 @@ Prefer a **global** over a hand-written decomposition. It sees the whole substru
 - A global fixes the **meaning**, not the propagation strength. The same global can be domain-, bounds- or value-consistent, or silently decomposed, depending on the solver. Check the solver docs. [MZN-fzn]
 - A decomposition is as strong as the global when its parts form a chain with no cycle (`regular` as a chain of transition tables; a single `among`/`count`). It loses strength where counting constraints overlap (`sequence`, `global_cardinality`). [BCP04]
 - No polynomial-size decomposition gives domain consistency for `all_different` or `nvalue`. [BKNQW09]
-- On learning solvers (LCG, CP-SAT) a decomposition can match or beat the global, because the solver learns over the intermediate literals (cumulative decomposition in LCG; pairwise `!=` beat `add_all_different` on one CP-SAT graph-colouring model). Use the global by default; measure before you replace it. [Sch09][CPSAT-Primer]
+- On a learning solver a decomposition can match or beat the global, because the solver learns over the intermediate literals (cumulative decomposition in Chuffed-style lazy clause generation; pairwise `!=` beat `add_all_different` on one CP-SAT graph-colouring model). Use the global by default; measure before you replace it. [Sch09][CPSAT-Primer]
 - Strong propagation is per constraint. Two domain-consistent constraints that share variables are not domain-consistent together; implied constraints or a channelled second viewpoint recover cross-constraint reasoning. [Bes06]
 
 ### Consistency levels in practice
@@ -36,7 +36,7 @@ MiniZinc names; CP-SAT names in brackets. Index sets: MiniZinc uses the array's 
 - `nvalue(n, x)`: number of distinct values. Minimise colours, vehicles or resources used. Domain consistency is NP-hard; solvers give weak lower bounds, so add your own (a clique size for colouring). [BHHW04]
 
 **Array access and channelling**
-- `element` (`v = a[i]` with variable i) [`add_element`]: cost or duration that depends on a decision; replaces case disjunctions. Cheap domain consistency for constant `a`. In MiniZinc, an out-of-range `a[i]` makes the enclosing Boolean context false (relational semantics): at the root it restricts i, inside `\/` or `not` it silently falsifies that part. Constrain i explicitly. [MZN-pred]
+- `element` (`v = a[i]` with variable i) [`add_element`]: cost or duration that depends on a decision; replaces case disjunctions. Cheap domain consistency for constant `a`. An out-of-range `a[i]` is a partiality error (see "Reification, logic and partiality" in `viewpoints.md`); constrain i explicitly. [MZN-pred]
 - `inverse(f, g)` [`add_inverse`]: `f[i] = j <-> g[j] = i`. Channels successor/predecessor, task-to-slot/slot-to-task. Implies `all_different` on both sides. [MZN-eff]
 - Boolean channelling (`b[i,j] <-> x[i] = j`, `int_set_channel`, `link_set_to_booleans`): when both "which value for x" and "how many take j" views are natural. On CP-SAT, a Boolean matrix with `exactly_one` per row and column usually beats `element`/`inverse`. [CPSAT-Primer]
 
@@ -63,7 +63,7 @@ MiniZinc names; CP-SAT names in brackets. Index sets: MiniZinc uses the array's 
 - `lex_lesseq`, `lex_less`, `lex2`, `lex_chain_*`: symmetry breaking (see `symmetry.md`). Linear-time domain consistency. [Fri02]
 - `value_precede_chain`, `seq_precede_chain`: interchangeable values (see `symmetry.md`). [LL04]
 - `increasing`, `strictly_increasing`, `sort(x, y)`: identical objects; sorted views.
-- `minimum`, `maximum` [`add_min_equality`, `add_max_equality`], `arg_min`, `arg_max` (first index on ties). When minimising a maximum, `forall(i)(end[i] <= ms)` is enough and propagates better than `ms = max(end)`. [CPSAT-Primer]
+- `minimum`, `maximum` [`add_min_equality`, `add_max_equality`], `arg_min`, `arg_max` (first index on ties). For a min-max objective, see "Objective formulation" in `search.md`.
 - Boolean structure: `sum(b) <= 1`, `bool_clause` [`add_at_most_one`, `add_exactly_one`, `add_bool_or`]: cheap and strongly propagated.
 
 ## Tables: when to compile
@@ -81,7 +81,7 @@ constraint table([x, y], [| 1,2 | 3,5 | 4,1 |]);
 ## Reification, logic and disjunction
 
 - Reified `b <-> C` must enforce C, enforce not C, and detect entailment. Most globals have no reified propagator; MiniZinc then uses the reified decomposition, which is large and weak. Keep globals at the root context. [MZN-fzn]
-- Prefer **half-reification** `b -> C` when one direction is enough; MiniZinc picks `_imp` versions in positive contexts. In CP-SAT use enforcement literals (`only_enforce_if`). Enforced `circuit`, `routes`, `no_overlap`, `no_overlap_2d` and `cumulative` can be less efficient in CP-SAT. [FSS11][ORT]
+- Half-reification `b -> C` (when to prefer it: see `viewpoints.md`): MiniZinc picks `_imp` versions in positive contexts. In CP-SAT use enforcement literals (`only_enforce_if`). Enforced `circuit`, `routes`, `no_overlap`, `no_overlap_2d` and `cumulative` can be less efficient in CP-SAT. [FSS11][ORT]
 - Disjunction prunes nothing until one side is false. Reformulate:
   - one variable, several values → domain: `x in {3, 7}`;
   - a choice among parameter cases → `element` with a choice variable;
@@ -97,12 +97,10 @@ var int: c = cost[choice];   % element instead of a disjunction of cases
 
 ## Linear and arithmetic constraints
 
-- Give every variable tight explicit bounds, including `let` locals and the objective. Unbounded intermediates get default bounds that overflow or propagate nothing. [MZN-eff]
 - Replace big-M (`s1 + d1 <= s2 + M*(1-b)`) with an implication (`b -> s1 + d1 <= s2`) or a scheduling global. Big-M propagates nothing until b is fixed and invites overflow. [CPSAT-Primer]
 - Scale fractional data only to the precision the problem needs. One CP-SAT model went from 0.02 s to over 15 min when its resolution was scaled ×10,000. [CPSAT-Primer]
 - Write sums of Booleans as cardinality constraints (`sum(b) <= k`, `count`, at-most-one); learning solvers handle these well.
 - Prefer linear and Boolean constraints over `*`, `div`, `mod`, `pow`, which propagate weakly. Linearise products of Booleans (`p -> x`, `p -> y`, `x /\ y -> p`). Keep 0 out of every divisor's domain.
-- Replace `m = max(x)` with `x[i] <= m` when m is only minimised (symmetric for min/maximise).
 
 ## Implied (redundant) constraints
 
@@ -122,7 +120,6 @@ When they help:
 - Prefer an existing global that subsumes them; implied constraints often stand in for a global that does not exist. [Smith08]
 - They act only if search reaches the variables they touch: an implied constraint on slots the search fills last does nothing early.
 - With an LP inside (MIP backends, CP-SAT), add constraints that tighten the linear relaxation; enforcement-literal constraints relax badly. [CPSAT-Primer]
-- Add one at a time and measure failures and time on several instances. Wrap each in `redundant_constraint(...)` so it can be switched off with `-D mzn_ignore_redundant_constraints=true`. [MZN-eff]
 
 ## Soft constraints and preferences
 
