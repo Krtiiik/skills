@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grilling</title>
+<link rel="icon" id="favicon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/marked@15/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <style>
@@ -160,6 +161,28 @@ function answerText(q, a) {
   return parts.join(", ") || "—";
 }
 
+// ---------- Attention (tab in background) ----------
+// Blink the title and put a dot on the favicon when a round arrives unseen; stop when the tab is shown.
+const icon = dot => "data:image/svg+xml," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="5" width="22" height="22" rx="5" fill="#2f6fdf"/>` +
+  `<path d="M9 13h10M9 19h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` +
+  (dot ? `<circle cx="25" cy="8" r="7" fill="#e5484d" stroke="#fff" stroke-width="2"/>` : "") + `</svg>`);
+const setIcon = dot => { $("#favicon").href = icon(dot); };
+let blinkTimer = null;
+function attention(label) {
+  if (!document.hidden) return;
+  clearInterval(blinkTimer);
+  let on = false;
+  setIcon(true);
+  blinkTimer = setInterval(() => { on = !on; document.title = on ? `● ${label}` : "Grilling"; }, 1000);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !blinkTimer) return;
+  clearInterval(blinkTimer); blinkTimer = null;
+  document.title = "Grilling"; setIcon(false);
+});
+setIcon(false);
+
 // ---------- Polling ----------
 async function poll() {
   let st;
@@ -187,6 +210,7 @@ function loadRound(cur) {
   view = round.summary ? "summary" : "wizard";
   $("#meta").textContent = `Round ${cur.n}`;
   render();
+  if (!cur.answers && !cur.stale) attention(round.summary ? "Summary ready" : `Round ${cur.n} ready`);
   window.scrollTo(0, 0);
 }
 

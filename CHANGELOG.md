@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `grilling`: when a new round or the summary is ready while the page tab is in the background, the tab title blinks ("● Round 3 ready") and the tab icon gets a red dot, until you open the tab.
+
 ### Fixed
 
 - `grilling`: the 1–9 shortcuts on the page now work with the number row on every keyboard layout (for example Czech, where it types accented letters), not only with the numpad.
