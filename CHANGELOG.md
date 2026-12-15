@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `grilling`: the 1–9 shortcuts on the page now work with the number row on every keyboard layout (for example Czech, where it types accented letters), not only with the numpad.
+
 ## [0.10.0] - 2026-12-15
 
 ### Changed

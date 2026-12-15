@@ -403,12 +403,14 @@ document.addEventListener("keydown", e => {
   const n = round.steps.length;
   const s = round.steps[step];
   if (step < n && s && !s.error) {
-    const k = parseInt(e.key, 10);
+    // Physical keys (e.code), not characters: on e.g. Czech layouts the number row types ě, š, č…
+    const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+    const k = digit ? Number(digit[1]) : 0;
     const opts = s.q.options || [];
-    if (k >= 1 && k <= Math.min(9, opts.length)) return toggle(s, opts[k - 1].label);
-    if (e.key === "o" || e.key === "O") { e.preventDefault(); return setOwn(s); }
-    if (e.key === "d" || e.key === "D") return setSkip(s, "decide");
-    if (e.key === "l" || e.key === "L") return setSkip(s, "later");
+    if (k >= 1 && k <= Math.min(9, opts.length)) { e.preventDefault(); return toggle(s, opts[k - 1].label); }
+    if (e.code === "KeyO") { e.preventDefault(); return setOwn(s); }
+    if (e.code === "KeyD") return setSkip(s, "decide");
+    if (e.code === "KeyL") return setSkip(s, "later");
   }
   if (e.key === "ArrowRight") return go(step + 1);
   if (e.key === "ArrowLeft") return go(step - 1);
