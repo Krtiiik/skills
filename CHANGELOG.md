@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `grilling`: rounds are shown on a local interactive page, served by a small Python script (standard library only) that the skill starts. Each question is one wizard step with its own context (Markdown, Mermaid diagrams, images, inline SVG), option buttons with short descriptions, zero or more recommended options, expandable per-option details, an own answer, a note, "You decide" and "Later" skips, and keyboard shortcuts. A review step comes before Submit, and a panel shows earlier rounds. The session ends with a summary page where the user approves or comments on each decision. AskUserQuestion is now only the fallback when the page cannot run.
+
+### Removed
+
+- `grilling`: the skill no longer uses plan mode. The summary page replaces the plan-review approval.
+
 ## [0.9.0] - 2026-12-10
 
 ### Added

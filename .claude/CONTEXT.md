@@ -53,13 +53,17 @@ _Avoid_: template (that is the empty file the seed fills)
 
 **TODO Inbox / Suggested**: The two sections of the shared TODO.md; Inbox is written by the user, Suggested is proposed by Claude, and Claude works on items only when asked.
 
-**Grilling**: Interviewing the user about a plan in plan mode, in rounds of clickable questions, until the design tree is fully explored.
+**Grilling**: Interviewing the user about a plan in rounds shown on a local page, until the design tree is fully explored. It does not use plan mode: a page round can give the user the context the agent researched (diagrams, images, variants), which the AskUserQuestion dialog could not, and plan mode would forbid writing the round files.
 
 **Design tree**: The model of a plan used by grilling, where each decision branches into the decisions that depend on it.
 
 **Frontier**: The set of open decisions whose prerequisites are all settled, which grilling puts to the user together in one round.
 
-**Round**: One pass of grilling: compute the frontier, ask it all (possibly across several AskUserQuestion calls), then update the tree.
+**Round**: One pass of grilling: compute the frontier, ask it all in one round file (or, in the fallback, across several AskUserQuestion calls), then update the tree.
+
+**Round file**: The Markdown file (`round-<n>.md`) Claude writes for a round: a context per question plus a fenced `question` JSON block. A fixed page template renders it, so Claude writes content only, never page code.
+
+**Summary round**: The last round of grilling, listing every decision and assumption for the user to approve or comment on; it replaces the plan-review approval. Comments reopen the tree.
 
 **Viewpoint**: In `cp-modelling`, the choice of decision variables and domains that a constraint model is built on; picking it is the central modelling decision.
 
