@@ -16,7 +16,7 @@ You often know more than the user: you read files, ran sub-agents and did resear
    python <skill-dir>/scripts/grill_server.py serve <session-dir>
    ```
 
-   It opens the page in the default browser and prints the URL. Give the URL to the user once.
+   It opens the page in the default browser and prints the URL. Keep the URL: every round line links to it.
 3. If there is no Python, the browser cannot open (remote or cloud session), or the server fails, use the [Fallback](#fallback).
 
 ## Rounds
@@ -27,7 +27,7 @@ Each round:
 
 1. Compute the frontier.
 2. Write the whole frontier to the next round file, `<session-dir>/round-<n>.md` (n = 1, 2, …), in the format of [reference/round-format.md](reference/round-format.md). Read that reference before the first round. The page shows the new round by itself.
-3. Run `python <skill-dir>/scripts/grill_server.py wait <session-dir> <n>` **in the background**, and end your turn with one short line, for example "Round 2 is on the page." You wake up when the user submits.
+3. Run `python <skill-dir>/scripts/grill_server.py wait <session-dir> <n>` **in the background**, and end your turn with one short line that asks for action and links the page inline: `🔴 Round 2 is ready (3 questions): [open the grilling page](<url>)`. Use `🔴 The summary is ready: …` for the summary round. You wake up when the user submits.
 4. Read the answers:
    - `choice` / `own`: the answer. `note`: part of the answer. It may reshape the tree.
    - `skip: "decide"`: you decide. Use your recommendation, record it as an assumption, and continue.
