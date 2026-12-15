@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-16
+
 ### Added
 
 - `grilling`: the page shows a large status heading with a coloured circle: 🔴 your turn (with the number of questions), 🟡 Claude is working, 🟢 approved, ⚪ waiting for the first round, ⚫ session ended. The tab title starts with the same circle. In the chat, each round ends with a 🔴 line that links the page again.
