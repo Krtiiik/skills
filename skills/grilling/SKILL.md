@@ -27,7 +27,13 @@ Each round:
 
 1. Compute the frontier.
 2. Write the whole frontier to the next round file, `<session-dir>/round-<n>.md` (n = 1, 2, …), in the format of [reference/round-format.md](reference/round-format.md). Read that reference before the first round. The page shows the new round by itself.
-3. Run `python <skill-dir>/scripts/grill_server.py wait <session-dir> <n>` **in the background**, and end your turn with one short line that asks for action and links the page inline: `🔴 Round 2 is ready (3 questions): [open the grilling page](<url>)`. Use `🔴 The summary is ready: …` for the summary round. You wake up when the user submits.
+3. Run `python <skill-dir>/scripts/grill_server.py wait <session-dir> <n>` **in the background**, and end your turn with a status heading, so that the user sees in the chat that it is their turn. Make it the last thing in your message, a level-2 heading with a red circle and the page linked inline:
+
+   ```markdown
+   ## 🔴 Your turn: round 2 (3 questions) → [open the grilling page](<url>)
+   ```
+
+   For the summary round: `## 🔴 Your turn: approve the summary → [open the grilling page](<url>)`. You wake up when the user submits.
 4. Read the answers:
    - `choice` / `own`: the answer. `note`: part of the answer. It may reshape the tree.
    - `skip: "decide"`: you decide. Use your recommendation, record it as an assumption, and continue.
@@ -69,7 +75,7 @@ The session is done when the frontier is empty: every branch of the design tree 
 
 1. Write a **summary round**: a `summary` block that lists every decision → answer (with the user's reason if given) and every assumption (all "You decide" answers included).
 2. Wait for it as for any round.
-3. If `approved` is true, stop the server (`grill_server.py stop <session-dir>`) and act on the result.
+3. If `approved` is true, stop the server (`grill_server.py stop <session-dir>`), write `## 🟢 Grilling approved`, and act on the result.
 4. If there are comments, they are new input: fold them into the tree, run rounds from the new frontier, then write a new summary round.
 
 ## Fallback
