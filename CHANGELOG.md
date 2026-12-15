@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-15
+
 ### Added
 
 - `grilling`: when a new round or the summary is ready while the page tab is in the background, the tab title blinks ("● Round 3 ready") and the tab icon gets a red dot, until you open the tab.
