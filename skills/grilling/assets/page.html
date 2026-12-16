@@ -282,16 +282,12 @@ function renderStep(s, readonly, given) {
     h("button", { class: "chip" + (a.skip === "decide" ? " sel" : ""), onclick: () => setSkip(s, "decide") }, "You decide ", h("kbd", {}, "D")),
     h("button", { class: "chip" + (a.skip === "later" ? " sel" : ""), onclick: () => setSkip(s, "later") }, "Later ", h("kbd", {}, "L")));
   card.append(extra);
-  if (a.ownOn) {
-    const ta = h("textarea", { placeholder: "Your own answer", id: "own" });
-    ta.value = a.own;
-    ta.addEventListener("input", () => { a.own = ta.value; save(); });
-    card.append(ta);
-  }
-  const note = h("input", { type: "text", placeholder: "Note (optional): e.g. \"yes, but…\"", id: "note" });
-  note.value = a.note;
-  note.addEventListener("input", () => { a.note = note.value; save(); });
-  card.append(note);
+  // One text field: a note on the chosen answer, or the own answer while "Own answer" is on.
+  const field = h("textarea", { id: "text", rows: 1,
+    placeholder: a.ownOn ? "Your own answer" : "Note (optional): e.g. \"yes, but…\"" });
+  field.value = a.ownOn ? a.own : a.note;
+  field.addEventListener("input", () => { if (a.ownOn) a.own = field.value; else a.note = field.value; save(); });
+  card.append(field);
   const n = round.steps.length;
   card.append(h("div", { class: "nav" },
     h("button", { class: "btn", disabled: step === 0, onclick: () => go(step - 1) }, "← Back"),
@@ -395,20 +391,29 @@ function toggle(s, label) {
   const a = answers[s.id];
   a.skip = null;
   if (s.q.multi) a.choice = a.choice.includes(label) ? a.choice.filter(x => x !== label) : [...a.choice, label];
-  else { a.choice = a.choice.includes(label) ? [] : [label]; a.ownOn = false; }
+  else { a.choice = a.choice.includes(label) ? [] : [label]; ownOff(a); }
   save(); render();
+}
+// The shared text field keeps its text when it switches between note and own answer.
+function ownOff(a) {
+  if (!a.ownOn) return;
+  a.ownOn = false; a.note = a.note || a.own; a.own = "";
 }
 function setOwn(s) {
   const a = answers[s.id];
-  a.ownOn = !a.ownOn; a.skip = null;
-  if (a.ownOn && !s.q.multi) a.choice = [];
+  a.skip = null;
+  if (a.ownOn) ownOff(a);
+  else {
+    a.ownOn = true; a.own = a.own || a.note; a.note = "";
+    if (!s.q.multi) a.choice = [];
+  }
   save(); render();
-  if (a.ownOn) $("#own")?.focus();
+  if (a.ownOn) $("#text")?.focus();
 }
 function setSkip(s, kind) {
   const a = answers[s.id];
   a.skip = a.skip === kind ? null : kind;
-  if (a.skip) { a.choice = []; a.ownOn = false; }
+  if (a.skip) { a.choice = []; ownOff(a); }
   save(); render();
 }
 async function submit() {

@@ -59,7 +59,7 @@ The user can comment on each line and on the whole, and then approves or sends t
 
 - `choice`: the chosen labels, in option order. It can be empty if `own` is set.
 - `own`: the user's own answer text, or `null`. With `multi`, it can come together with `choice`.
-- `note`: a free remark on the answer ("yes, but…"). Treat it as part of the answer.
+- `note`: a free remark on the answer ("yes, but…"). Treat it as part of the answer. The page has one text field for the note and the own answer, so `note` is `null` when `own` is set.
 - `skip`: `"decide"` (Claude decides, record an assumption), `"later"` (ask again in a later round), or `null`.
 
 For a summary round: `{"round": n, "type": "summary", "approved": true|false, "comments": [{"id": "store", "text": "…"}]}`. A comment with the id `_general` is about the whole plan.
