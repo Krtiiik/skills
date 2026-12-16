@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.4] - 2026-12-16
+
 ### Changed
 
 - `grilling`: the page has one text field instead of two. It is the note field, and it becomes the own-answer field while "Own answer" is selected. Text you already typed moves with it.
