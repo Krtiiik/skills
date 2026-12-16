@@ -393,6 +393,11 @@ function toggle(s, label) {
   if (s.q.multi) a.choice = a.choice.includes(label) ? a.choice.filter(x => x !== label) : [...a.choice, label];
   else { a.choice = a.choice.includes(label) ? [] : [label]; ownOff(a); }
   save(); render();
+  // Single choice: picking an option completes the step, so move on after a short pause that shows the pick.
+  if (!s.q.multi && a.choice.length) {
+    const at = step, n = shown;
+    setTimeout(() => { if (step === at && shown === n && view === "wizard") go(step + 1); }, 300);
+  }
 }
 // The shared text field keeps its text when it switches between note and own answer.
 function ownOff(a) {
