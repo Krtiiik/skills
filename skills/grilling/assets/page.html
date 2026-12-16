@@ -80,21 +80,11 @@
   .readonly .opt { cursor: default; }
   .error { color: var(--warn); white-space: pre-wrap; font: 13px ui-monospace, monospace; }
   .center { text-align: center; color: var(--muted); padding: 50px 0; }
-  .status { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; padding: 14px 18px; border-radius: 10px;
-            background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--st, var(--line)); }
-  .status .dot { font-size: 30px; line-height: 1; }
-  .status h2 { margin: 0; font-size: 21px; }
-  .status .sub { color: var(--muted); font-size: 14px; }
-  .status.act { --st: #e5484d; }
-  .status.act h2 { color: #e5484d; }
-  .status.wait { --st: #e5a50a; }
-  .status.done { --st: #1d8a5a; }
 </style>
 </head>
 <body>
 <main>
   <header class="top"><h1>Grilling</h1><span class="meta" id="meta"></span></header>
-  <div id="status" class="status"></div>
   <div id="history"></div>
   <div id="app"></div>
 </main>
@@ -194,18 +184,16 @@ document.addEventListener("visibilitychange", () => {
 });
 setIcon(false);
 
-// ---------- Status heading ----------
-// 🔴 the user must act, 🟡 Claude is working, 🟢 done, ⚪ not started, ⚫ ended. The tab title carries the same circle.
+// ---------- Tab title status ----------
+// 🔴 the user must act, 🟡 Claude is working, 🟢 done, ⚪ not started, ⚫ ended. The chat carries the main status heading.
 const STATUS = { act: "🔴", wait: "🟡", done: "🟢", idle: "⚪", ended: "⚫" };
-function setStatus(kind, title, sub, tabText) {
-  const el = $("#status");
-  el.className = `status ${kind}`;
-  el.replaceChildren(h("span", { class: "dot" }, STATUS[kind]),
-    h("div", {}, h("h2", {}, title), sub ? h("div", { class: "sub" }, sub) : null));
-  baseTitle = `${STATUS[kind]} ${tabText || title}`;
+function setStatus(kind, tabText) {
+  baseTitle = `${STATUS[kind]} ${tabText}`;
   if (!blinkTimer) document.title = baseTitle;
 }
-setStatus("idle", "Waiting for the first round", "Claude is preparing the questions. This tab updates by itself.", "Grilling");
+const notice = text => $("#app").replaceChildren(h("div", { class: "center" }, text));
+setStatus("idle", "Grilling");
+notice("Waiting for Claude to write the first round…");
 
 // ---------- Polling ----------
 async function poll() {
@@ -221,8 +209,8 @@ async function poll() {
 }
 
 function ended() {
-  setStatus("ended", "Session ended", "The grilling server has stopped. You can close this tab.", "Grilling ended");
-  $("#app").replaceChildren();
+  setStatus("ended", "Grilling ended");
+  notice("The grilling session has ended. You can close this tab.");
 }
 
 function loadRound(cur) {
@@ -236,9 +224,7 @@ function loadRound(cur) {
   $("#meta").textContent = `Round ${cur.n}`;
   render();
   if (!cur.answers && !cur.stale) {
-    const k = round.steps.length;
-    if (round.summary) setStatus("act", "Your turn: approve the summary", "Approve the plan, or comment on a line to change it.", "Summary: your turn");
-    else setStatus("act", `Your turn: round ${cur.n}`, `${k} question${k === 1 ? "" : "s"} to answer, then Submit on the review step.`, `Round ${cur.n}: your turn`);
+    setStatus("act", round.summary ? "Summary: your turn" : `Round ${cur.n}: your turn`);
     attention();
   }
   window.scrollTo(0, 0);
@@ -246,13 +232,13 @@ function loadRound(cur) {
 
 function showStatus(kind) {
   view = kind;
-  const [st, title, sub] = {
-    sent: ["wait", "Claude is working", `Round ${shown} answers sent. The next round appears here by itself.`],
-    stale: ["wait", "Claude is working", "You answered this round in the chat. The next round appears here by itself."],
-    approved: ["done", "Approved", "Claude now acts on the plan. You can close this tab."],
+  const [st, tab, msg] = {
+    sent: ["wait", "Claude is working", "Answers sent. Claude is preparing the next round. This tab updates by itself."],
+    stale: ["wait", "Claude is working", "You answered this round in the chat. Wait for the next round."],
+    approved: ["done", "Approved", "Approved. Claude now acts on the plan. You can close this tab."],
   }[kind];
-  setStatus(st, title, sub, title);
-  $("#app").replaceChildren();
+  setStatus(st, tab);
+  notice(msg);
 }
 
 // ---------- Rendering ----------

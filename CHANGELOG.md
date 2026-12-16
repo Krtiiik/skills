@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `grilling`: in the chat, each round now ends with a coloured status heading that links the page inline (`## 🔴 Your turn: round 2 (3 questions) → open the grilling page`), so it is visible at a glance that a round is waiting. Approval ends with `## 🟢 Grilling approved`.
 
+### Removed
+
+- `grilling`: the coloured status heading on the page. The chat heading replaces it. The tab title keeps its coloured circle.
+
 ## [0.10.2] - 2026-12-16
 
 ### Added
