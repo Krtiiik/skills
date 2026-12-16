@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.5] - 2026-12-16
+
 ### Changed
 
 - `grilling`: picking an option of a single-choice question (click or key 1–9) moves to the next step by itself. To add a note, type it before you pick, or go back.
