@@ -150,12 +150,15 @@ let lastHistoryKey = "";
 const storeKey = n => `grill:${location.port}:${n}`;
 const save = () => sessionStorage.setItem(storeKey(shown), JSON.stringify({ answers, step }));
 const blank = () => ({ choice: [], own: "", ownOn: false, note: "", skip: null });
-const answered = a => a && (a.skip || a.choice.length || (a.ownOn && a.own.trim()));
+// Text in the note with no option, no own answer and no skip is the user's own answer.
+const noteIsOwn = a => !!a && !a.skip && !a.choice.length && !a.ownOn && !!(a.note || "").trim();
+const answered = a => a && (a.skip || a.choice.length || (a.ownOn && a.own.trim()) || noteIsOwn(a));
 
 function answerText(q, a) {
   if (!a) return "—";
   if (a.skip === "decide") return "You decide";
   if (a.skip === "later") return "Later";
+  if (noteIsOwn(a)) return `“${a.note.trim()}”`;
   const parts = [...(a.choice || [])];
   if (a.own && (a.ownOn ?? true)) parts.push(`“${a.own}”`);
   return parts.join(", ") || "—";
@@ -303,7 +306,7 @@ function renderReview() {
     card.append(h("div", { class: "review-row", onclick: () => go(i) },
       h("div", { class: "h" }, s.q?.header || `Q${i + 1}`),
       h("div", {}, answered(a) ? answerText(s.q, a) : h("span", { class: "missing" }, "not answered"),
-        a?.note ? h("div", { class: "sub" }, "Note: " + a.note) : null)));
+        a?.note && !noteIsOwn(a) ? h("div", { class: "sub" }, "Note: " + a.note) : null)));
   });
   if (round.trailing.trim()) card.append(md(round.trailing));
   const ready = round.steps.every(s => !s.error && answered(answers[s.id]));
@@ -425,11 +428,12 @@ async function submit() {
   const order = s => (s.q.options || []).map(o => o.label);
   const out = round.steps.map(s => {
     const a = answers[s.id];
+    const own = noteIsOwn(a) ? a.note.trim() : !a.skip && a.ownOn && a.own.trim() ? a.own.trim() : null;
     return {
       id: s.id, header: s.q.header || null,
       choice: a.skip ? [] : order(s).filter(l => a.choice.includes(l)),
-      own: !a.skip && a.ownOn && a.own.trim() ? a.own.trim() : null,
-      note: a.note.trim() || null,
+      own,
+      note: noteIsOwn(a) ? null : a.note.trim() || null,
       skip: a.skip,
     };
   });
