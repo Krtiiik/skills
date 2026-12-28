@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.6] - 2026-12-28
+
 ### Changed
 
 - `grilling`: text in the note field with no option picked and no skip now counts as your own answer, so the question is answered and you can submit.
