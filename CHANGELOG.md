@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-29
+
 ### Added
 
 - `plan-write`: plan a large piece of work in one intensive session. It surveys the code, tests unverified claims, asks you in `grilling` rounds, reviews how the work could fail, and writes tickets that fresh agents have read for gaps. Start it with `/krtiiik:plan-write`.
