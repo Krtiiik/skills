@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `plan-write`: plan a large piece of work in one intensive session. It surveys the code, tests unverified claims, asks you in `grilling` rounds, reviews how the work could fail, and writes tickets that fresh agents have read for gaps. Start it with `/krtiiik:plan-write`.
 - `plan-execute`: implement such a plan with one agent per ready ticket, in parallel worktrees. Your branch gets the result after your approval, as one straight line of commits without merge commits or branches. Start it with `/krtiiik:plan-execute <plan>`.
 
+### Fixed
+
+- `setup-project`: on Windows, the filesystem and git guardrail hooks no longer block commands on literal Windows paths in the temp folder, such as the session scratchpad. Projects that are already set up need the new hook files.
+
 ## [0.10.6] - 2026-12-28
 
 ### Changed

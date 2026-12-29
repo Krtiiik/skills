@@ -39,7 +39,10 @@ home=$(norm "${HOME:-}")
 troots="/tmp
 /var/tmp
 /private/var/folders"
-for v in "${TMPDIR:-}" "${TEMP:-}" "${TMP:-}"; do
+# Git Bash sets TEMP and TMP to /tmp when a Windows program starts it, as Claude Code does for hooks,
+# so ask cygpath for the Windows folder behind /tmp.
+wintmp=$(cygpath -m /tmp 2>/dev/null) || wintmp=""
+for v in "${TMPDIR:-}" "${TEMP:-}" "${TMP:-}" "$wintmp"; do
   [ -n "$v" ] || continue
   r=$(norm "$v")
   case $r in /*/?*) ;; *) continue ;; esac
