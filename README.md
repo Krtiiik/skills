@@ -14,6 +14,8 @@ Personal collection of [Claude Code](https://claude.com/claude-code) skills.
 | Skill | Description |
 | --- | --- |
 | `krtiiik:grilling` | Grill the user about a plan, decision, or idea in rounds on a local interactive page (context, diagrams, option buttons), then confirm the shared understanding on a summary page. |
+| `krtiiik:plan-write` | Plan a large piece of work in one intensive session: survey the code, try out what is unverified, grill you in rounds, and write tickets that agents can implement in parallel. Start it by name. |
+| `krtiiik:plan-execute` | Implement a plan from `plan-write`: one agent per ready ticket, in parallel, landed on your branch as one straight line of commits after your approval. Start it by name. |
 | `krtiiik:bump-version` | Cut a release: suggest a semver bump from the changelog, confirm it, update the changelog and version files, commit and tag, then offer to push both. |
 | `krtiiik:worktree-task` | Run one task end to end in a worktree session: work, commit, a uniform report (commits, tests, to consider, TODO suggestions), then optionally merge into main safely alongside peer sessions. |
 | `krtiiik:update` | Update this plugin to the latest version by refreshing its marketplace from GitHub first. |
@@ -29,7 +31,8 @@ Drop a Markdown file into `skills/setup-project/guidelines/` (general rules for 
 - **grilling** is adapted from the
   [`grilling` skill](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md)
   in [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock,
-  used under the MIT License. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+  used under the MIT License. **plan-write** and **plan-execute** are inspired by the
+  `wayfinder`, `to-tickets` and `implement-spec` skills in the same repository. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## License
 

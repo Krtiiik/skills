@@ -6,6 +6,7 @@ This repository includes material adapted from the following projects.
 
 - Source: https://github.com/mattpocock/skills
 - Used in: `skills/grilling/SKILL.md` (adapted from `skills/productivity/grilling/SKILL.md`)
+- Inspired by it: `skills/plan-write/` and `skills/plan-execute/` (from `wayfinder`, `to-tickets` and `implement-spec` in `skills/engineering/`)
 - License: MIT
 
 ```

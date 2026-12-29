@@ -72,6 +72,23 @@ _Avoid_: template (that is the empty file the seed fills)
 **Learning solver / Classic solver**: In `cp-modelling`, a learning solver (lazy clause generation: Chuffed, OR-Tools CP-SAT) learns nogoods from conflicts; a classic solver (Gecode, Choco) relies on propagation and search only. Much advice (globals versus decompositions, breakers, custom search) differs between the two.
 _Avoid_: LCG solver, classic CP
 
+**Plan**: The folder `.plans/<name>/` that `plan-write` creates and `plan-execute` implements: `PLAN.md` with the decisions, and the tickets. It is the only link between the two skills, so everything an agent needs is in it. It is not in `.claude/`, because writes there ask for permission each time.
+_Avoid_: map, spec, roadmap
+
+**Ticket**: One file of a plan: work for one agent, with its result, exact interfaces, files and checks. It is not a GitHub issue.
+_Avoid_: issue, task, slice
+
+**Foundation**: The first ticket or tickets of a plan, holding what the others share, so that the rest have separate files and can run in parallel.
+
+**Cold read**: A fresh agent reads a ticket without the planning context and lists what it would have to guess. It finds gaps that the author cannot see.
+
+**Trial**: Throwaway code that checks an unverified claim before a decision rests on it.
+_Avoid_: spike, prototype
+
+**Surprise**: In `plan-execute`, something that does not match the plan and reaches beyond one ticket. The user answers it, never the agent.
+
+**Line**: The worktree without a branch where `plan-execute` collects finished tickets by copying their commits (`git cherry-pick`). Copying is used instead of rebasing because it changes no existing commit and leaves no branches, so it works under the git guardrail.
+
 ## Relationships
 
 - A **Skill** (`setup-project`) loads many **Topics**, each a **Guideline** or a **Technicality**; each Topic declares **Decisions**, each Decision offers **Options**.
@@ -79,6 +96,7 @@ _Avoid_: LCG solver, classic CP
 - A chosen Option's `value` replaces its **Placeholder** in the Topic body; Topic bodies are joined into the **Instruction file**.
 - **Seeds** only draft files that an Option installed, which are the **Project docs**.
 - **Grilling** walks a **Design tree** one **Round** at a time; each Round asks the **Frontier**.
+- **plan-write** uses **Grilling** for its questions and writes a **Plan** of **Tickets**; **plan-execute** starts an agent per Ticket and lands each one on the **Line**.
 
 ## Ambiguities
 
